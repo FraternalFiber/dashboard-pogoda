@@ -70,11 +70,6 @@
 
     <header>
         <h1>Aplikacja Pogodowa</h1>
-        <!-- Formularz wyszukiwania miejscowości -->
-        <form class="search-box" onsubmit="event.preventDefault();">
-            <input type="text" id="city-input" placeholder="Wpisz miasto..." value="Warszawa">
-            <button type="submit">Szukaj</button>
-        </form>
     </header>
 
     <main>
@@ -134,6 +129,8 @@
             </table>
         </section>
 
+
+
         <h3>Dane pogodowe (JSON z backendu):</h3>
         <ul id="weather-list">Pobieranie danych...</ul>
     </main>
@@ -142,6 +139,8 @@
     <footer>
         <small>Źródło danych: Przykładowe dane statyczne</small>
     </footer>
+
+    <div id='db-status'></div>
 
 <script src="script.js"></script>
 </body>
