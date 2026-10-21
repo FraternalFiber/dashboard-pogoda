@@ -1,0 +1,23 @@
+services:
+  backend:
+    build: ./backend              # obraz backendu z Dockerfile
+    container_name: backend
+    env_file:
+      - .env
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports: ["8080:80"]            # wystawienie portów w sieci hosta
+    depends_on: [backend]
+
+  db:
+    build: ./database
+    container_name: postgres_db
+    env_file:
+      - .env
+    volumes: ["./database/data:/var/lib/postgresql/data"]
+
+volumes:
+  pgdata:
+
