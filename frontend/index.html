@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pogoda</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 0 16px;
+            line-height: 1.5;
+            color: #222;
+        }
+
+        header, section, footer {
+            margin-bottom: 24px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"], button {
+            padding: 8px 12px;
+            font-size: 1rem;
+        }
+
+        input[type="text"] {
+            flex-grow: 1;
+        }
+
+        .card {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .current-temp {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 16px;
+            border-top: 1px solid #eee;
+            padding-top: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 8px 4px;
+            border-bottom: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Aplikacja Pogodowa</h1>
+        <!-- Formularz wyszukiwania miejscowości -->
+        <form class="search-box" onsubmit="event.preventDefault();">
+            <input type="text" id="city-input" placeholder="Wpisz miasto..." value="Warszawa">
+            <button type="submit">Szukaj</button>
+        </form>
+    </header>
+
+    <main>
+        <!-- Główna karta z aktualną pogodą -->
+        <section class="card">
+            <div>
+                <h2 id="city-name" style="margin: 0;">Warszawa, PL</h2>
+                <small id="current-date">Środa, 12:00</small>
+            </div>
+
+            <!-- Ikona i temperatura -->
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span id="weather-icon" style="font-size: 3rem;">⛅</span>
+                <div>
+                    <div class="current-temp" id="temperature">18°C</div>
+                    <div id="weather-desc">Częściowo słonecznie</div>
+                </div>
+            </div>
+
+            <!-- Szczegółowe parametry -->
+            <div class="details-grid">
+                <div>Odczuwalna: <b id="feels-like">17°C</b></div>
+                <div>Wiatr: <b id="wind-speed">15 km/h</b></div>
+                <div>Wilgotność: <b id="humidity">65%</b></div>
+                <div>Ciśnienie: <b id="pressure">1015 hPa</b></div>
+            </div>
+        </section>
+
+        <!-- Krótka prognoza na kolejne dni -->
+        <section>
+            <h3>Prognoza na najbliższe dni</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dzień</th>
+                        <th>Stan</th>
+                        <th>Temp.</th>
+                    </tr>
+                </thead>
+                <tbody id="forecast-body">
+                    <tr>
+                        <td>Czwartek</td>
+                        <td>☀️ Słonecznie</td>
+                        <td>20°C / 11°C</td>
+                    </tr>
+                    <tr>
+                        <td>Piątek</td>
+                        <td>🌧️ Deszcz</td>
+                        <td>15°C / 9°C</td>
+                    </tr>
+                    <tr>
+                        <td>Sobota</td>
+                        <td>⛅ Przelotne chmury</td>
+                        <td>17°C / 10°C</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer>
+        <small>Źródło danych: Przykładowe dane statyczne</small>
+    </footer>
+
+</body>
+</html>
