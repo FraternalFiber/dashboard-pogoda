@@ -24,7 +24,7 @@ fetch(`${API_URL}/db-test`)
             div.style.color = 'green'
         }
         else {
-            div.innerHTML == "Błąd połączenia z bazą danych"
+            div.innerHTML = 'Błąd połączenia z bazą danych'
             div.style.color = 'red'
         }
     })
