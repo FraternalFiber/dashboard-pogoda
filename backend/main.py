@@ -46,7 +46,7 @@ with psycopg.connect(DB, row_factory=dict_row) as conn:  # przy starcie tworzeni
 
         cur.execute("SELECT count(*) FROM pogoda")
 
-        if cur.fetchone()["count"] == 0:
+        if cur.fetchone()["count"] == 0: # wstawianie danych, jeśli tabela jest pusta
             placeholders = ", ".join(["%s"] * len(SEED[0]))
             cur.executemany(f"INSERT INTO pogoda ({FIELDS}) VALUES ({placeholders})", SEED)
 
@@ -67,12 +67,24 @@ app = FastAPI(title="Dashboard Pogodowy", root_path="/api")
 def root():
     return {"status": "ok"}
 
-@app.get("/weather/")
-def get_weather():
-    return [
-        {"id": 1, "city": "Poznań", "temperature": 15.5, "condition": "Cloudy"},
-        {"id": 2, "city": "Warszawa", "temperature": 18.0, "condition": "Sunny"}
-    ]
+# GET: aktualna pogoda dla wybranego miasta
+@app.get("/weather/{city}")
+def get_weather(city: str):
+    with psycopg.connect(DB, row_factory=dict_row) as conn:
+        row = conn.execute("SELECT * FROM pogoda WHERE city = %s AND day_offset = 0", (city,)).fetchone()
+
+    if row is None:
+        raise HTTPException(status_code=404, detail="Nie znaleziono miasta")
+    return row
+
+
+# GET: prognoza pogody na 3 dni dla wybranego miasta
+@app.get("/weather/{city}/forecast")
+def get_forecast(city: str):
+    with psycopg.connect(DB, row_factory=dict_row) as conn:
+        rows = conn.execute("SELECT * FROM pogoda WHERE city = %s AND day_offset > 0 ORDER BY day_offset",
+                            (city,)).fetchall()
+        return rows
 
 @app.get("/db-test")
 def test_database():
