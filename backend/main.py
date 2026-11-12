@@ -11,6 +11,16 @@ DB_user     = os.environ["POSTGRES_USER"]
 DB_passwd   = os.environ["POSTGRES_PASSWORD"]
 
 
+class Weather(BaseModel):
+    city: str
+    day_offset: int
+    temperature: float
+    feels_like: float
+    conditions: str
+    wind_speed: float
+    humidity: float
+    pressure: float
+
 FIELDS = (
     "city, day_offset, temperature, feels_like, conditions, wind_speed, humidity, pressure"
 )
@@ -30,6 +40,26 @@ SEED = [
     ("Kraków", 2, 12.0, 11.0, "Sunny", 6.0, 55, 1017),
     ("Kraków", 3, 13.0, 12.0, "Sunny", 5.0, 50, 1019),
 ]
+
+
+def validate_data(weather: Weather):
+    if weather.city.strip() == "":
+        raise HTTPException(status_code=400, detail="Nazwa miasta nie może być pusta")
+    if weather.conditions.strip() == "":
+        raise HTTPException(status_code=400, detail="Opis warunków pogodowych nie może być pusty")
+    if weather.day_offset < 0 or weather.day_offset > 3:
+        raise HTTPException(status_code=400, detail="Parametr day_offset musi być w zakresie 0-3")
+    if weather.temperature < -100 or weather.temperature > 70:
+        raise HTTPException(status_code=400, detail="Temperatura musi być w zakresie od -100 do 70 (°C)")
+    if weather.feels_like < -100 or weather.feels_like > 70:
+        raise HTTPException(status_code=400, detail="Temperatura odczuwalna musi być w zakresie od -100 do 70 (°C)")
+    if weather.wind_speed < 0:
+        raise HTTPException(status_code=400, detail="Prędkość wiatru nie może być ujemna")
+    if weather.humidity < 0 or weather.humidity > 100:
+        raise HTTPException(status_code=400, detail="Wilgotność musi być w zakresie 0-100 (%)")
+    if weather.pressure < 850 or weather.pressure > 1100:
+        raise HTTPException(status_code=400, detail="Ciśnienie musi być w zakresie 850-1100 (hPa)")
+
 
 with psycopg.connect(DB, row_factory=dict_row) as conn:  # przy starcie tworzenie tabeli, jeśli jej jeszcze nie ma
     with conn.cursor() as cur:
@@ -54,16 +84,6 @@ with psycopg.connect(DB, row_factory=dict_row) as conn:  # przy starcie tworzeni
             placeholders = ", ".join(["%s"] * len(SEED[0]))
             cur.executemany(f"INSERT INTO pogoda ({FIELDS}) VALUES ({placeholders})", SEED)
 
-
-class Weather(BaseModel):
-    city: str
-    day_offset: int
-    temperature: float
-    feels_like: float
-    conditions: str
-    wind_speed: float
-    humidity: float
-    pressure: float
 
 app = FastAPI(title="Dashboard Pogodowy", root_path="/api")
 
@@ -96,11 +116,16 @@ def get_forecast(city: str):
 # POST: dodanie nowego rekordu do bazy danych
 @app.post("/weather")
 def post_weather(weather: Weather):
-    with psycopg.connect(DB, row_factory=dict_row) as conn:
-        placeholders = ", ".join(["%s"] * len(SEED[0]))
-        values = tuple(weather.model_dump().values())
-        row = conn.execute(f"INSERT INTO pogoda ({FIELDS}) VALUES ({placeholders}) RETURNING *", values).fetchone()
+    validate_data(weather)
 
+    placeholders = ", ".join(["%s"] * len(SEED[0]))
+    values = tuple(weather.model_dump().values())
+
+    try:
+        with psycopg.connect(DB, row_factory=dict_row) as conn:
+            row = conn.execute(f"INSERT INTO pogoda ({FIELDS}) VALUES ({placeholders}) RETURNING *", values).fetchone()
+    except psycopg.errors.UniqueViolation:
+        raise HTTPException(status_code=409, detail="Wpis dla tego miasta i dnia już istnieje")
     return row
 
 
