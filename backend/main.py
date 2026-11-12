@@ -1,15 +1,65 @@
 from fastapi import FastAPI
 import os
 import psycopg
+from pydantic import BaseModel
 from psycopg import OperationalError
 
 
 DB = os.environ["DATABASE_URL"]  # adres bazy przychodzi z zewnątrz (Compose)
 
+FIELDS = (
+    "city, day_offset, temperature, feels_like, conditions, wind_speed, humidity, pressure"
+)
 
-with psycopg.connect(DB) as conn:  # przy starcie: tabela, jeśli jej jeszcze nie ma
-    conn.execute("CREATE TABLE IF NOT EXISTS pomiary (id serial, city text, temperature real, condition text)")
+# Dane testowe
+SEED = [
+    ("Poznań", 0, 8.5, 6.0, "Cloudy", 12.0, 78, 1013),
+    ("Poznań", 1, 9.0, 7.0, "Rain", 15.0, 85, 1009),
+    ("Poznań", 2, 7.0, 4.5, "Rain", 18.0, 88, 1006),
+    ("Poznań", 3, 10.0, 8.5, "Sunny", 9.0, 65, 1015),
+    ("Warszawa", 0, 10.0, 8.0, "Sunny", 8.0, 60, 1016),
+    ("Warszawa", 1, 11.5, 10.0, "Sunny", 7.0, 58, 1018),
+    ("Warszawa", 2, 9.0, 6.5, "Cloudy", 14.0, 72, 1012),
+    ("Warszawa", 3, 6.5, 3.0, "Snow", 20.0, 90, 1004),
+    ("Kraków", 0, 7.0, 5.0, "Fog", 5.0, 92, 1011),
+    ("Kraków", 1, 8.0, 6.5, "Cloudy", 10.0, 80, 1010),
+    ("Kraków", 2, 12.0, 11.0, "Sunny", 6.0, 55, 1017),
+    ("Kraków", 3, 13.0, 12.0, "Sunny", 5.0, 50, 1019),
+]
 
+with psycopg.connect(DB, row_factory=dict_row) as conn:  # przy starcie tworzenie tabeli, jeśli jej jeszcze nie ma
+    with conn.cursor() as cur:
+        cur.execute("""
+                CREATE TABLE IF NOT EXISTS pogoda (
+                    id serial PRIMARY KEY,
+                    city text NOT NULL,
+                    day_offset integer NOT NULL, 
+                    temperature real,
+                    feels_like real, 
+                    conditions text, 
+                    wind_speed real, 
+                    humidity real, 
+                    pressure real
+                    UNIQUE (city, day_offset)
+                )
+            """)
+
+        cur.execute("SELECT count(*) FROM pogoda")
+
+        if cur.fetchone()["count"] == 0:
+            placeholders = ", ".join(["%s"] * len(SEED[0]))
+            cur.executemany(f"INSERT INTO pogoda ({FIELDS}) VALUES ({placeholders})", SEED)
+
+
+class Weather(BaseModel):
+    city: str
+    day_offset: int
+    temperature: float
+    feels_like: float
+    conditions: str
+    wind_speed: float
+    humidity: float
+    pressure: float
 
 app = FastAPI(title="Dashboard Pogodowy", root_path="/api")
 
@@ -17,7 +67,7 @@ app = FastAPI(title="Dashboard Pogodowy", root_path="/api")
 def root():
     return {"status": "ok"}
 
-@app.get("/weather")
+@app.get("/weather/")
 def get_weather():
     return [
         {"id": 1, "city": "Poznań", "temperature": 15.5, "condition": "Cloudy"},
