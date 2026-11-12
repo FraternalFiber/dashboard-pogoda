@@ -3,8 +3,11 @@ import os
 import psycopg
 from psycopg import OperationalError
 
+# pobieranie danych z .env
+DB          = os.environ["DATABASE_URL"]  # adres bazy przychodzi z zewnątrz (Compose)
+DB_user     = os.environ["POSTGRES_USER"]
+DB_passwd   = os.environ["POSTGRES_PASSWORD"]
 
-DB = os.environ["DATABASE_URL"]  # adres bazy przychodzi z zewnątrz (Compose)
 
 
 with psycopg.connect(DB) as conn:  # przy starcie: tabela, jeśli jej jeszcze nie ma
