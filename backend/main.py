@@ -74,7 +74,7 @@ def get_weather(city: str):
         row = conn.execute("SELECT * FROM pogoda WHERE city = %s AND day_offset = 0", (city,)).fetchone()
 
     if row is None:
-        raise HTTPException(status_code=404, detail="Nie znaleziono miasta")
+        raise HTTPException(status_code=404, detail="Brak prognozy dla tego miasta")
     return row
 
 
@@ -84,7 +84,10 @@ def get_forecast(city: str):
     with psycopg.connect(DB, row_factory=dict_row) as conn:
         rows = conn.execute("SELECT * FROM pogoda WHERE city = %s AND day_offset > 0 ORDER BY day_offset",
                             (city,)).fetchall()
+        if len(rows) == 0:
+            raise HTTPException(status_code=404, detail="Brak prognozy dla tego miasta")
         return rows
+
 
 # POST: dodanie nowego rekordu do bazy danych
 @app.post("/weather")
@@ -95,6 +98,17 @@ def post_weather(weather: Weather):
         row = conn.execute(f"INSERT INTO pogoda ({FIELDS}) VALUES ({placeholders})", values).fetchone()
 
     return row
+
+
+# DELETE: usunięcie miasta z bazy danych
+@app.delete("/weather/{city}")
+def delete_weather(city: str):
+    with psycopg.connect(DB) as conn:
+        result = conn.execute("DELETE FROM pogoda WHERE city = %s", (city,))
+    if result.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Nie znaleziono takiego miasta")
+    return {"status": "deleted"}
+
 
 @app.get("/db-test")
 def test_database():
