@@ -19,9 +19,9 @@ class Weather(BaseModel):
 ## Opis
 - *city* - Nazwa miasta, którego dane pobieramy
 - *day_offset* - Uwzględnia dla jakiego dnia pogoda jest wyświetlana. 0 - dzisiaj, 1 - jutro itd.
-- *temperature* - temperatura
-- *feels_like* - temperatura odczuwalna
+- *temperature* - temperatura *[°C]*
+- *feels_like* - temperatura odczuwalna *[°C]*
 - *conditions* - słowny opis warunków
-- *wind_speed* - prędkość wiatru
-- *humidity* - wilotność
-- *pressure* - ciśnienie atmosferyczne
+- *wind_speed* - prędkość wiatru *[m/s]*
+- *humidity* - wilotność *[%]*
+- *pressure* - ciśnienie atmosferyczne *[hPa]*
