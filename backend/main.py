@@ -86,6 +86,16 @@ def get_forecast(city: str):
                             (city,)).fetchall()
         return rows
 
+# POST: dodanie nowego rekordu do bazy danych
+@app.post("/weather")
+def post_weather(weather: Weather):
+    with psycopg.connect(DB, row_factory=dict_row) as conn:
+        placeholders = ", ".join(["%s"] * len(SEED[0]))
+        values = tuple(weather.model_dump().values())
+        row = conn.execute(f"INSERT INTO pogoda ({FIELDS}) VALUES ({placeholders})", values).fetchone()
+
+    return row
+
 @app.get("/db-test")
 def test_database():
     try:
