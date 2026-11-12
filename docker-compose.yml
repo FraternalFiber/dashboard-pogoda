@@ -1,23 +1,43 @@
 services:
-  backend:
-    build: ./backend              # obraz backendu z Dockerfile
-    container_name: backend
-    ports: ["8000:8000"]
-    env_file:
-      - .env
 
-  frontend:
-    build: ./frontend
-    container_name: frontend
-    ports: ["8080:80"]            # wystawienie portów w sieci hosta
-    depends_on: [backend]
+######################################################################## database
 
-  db:
-    build: ./database
-    container_name: postgres_db
-    env_file:
-      - .env
-    volumes: ["./database/data:/var/lib/postgresql/data"]
+    db:
+        build: ./database
+        container_name: postgres_db
+        ports: ["5432:5432"]
+        env_file:
+        - .env
+        volumes: ["./database/data:/var/lib/postgresql/data"]
+
+        healthcheck:
+            test: ["CMD", "pg_isready", "-U", "stacja"]
+            interval: 2s
+
+######################################################################## backend
+
+    backend:
+        build: ./backend              # obraz backendu z Dockerfile
+        container_name: backend
+        ports: ["8000:8000"]
+        env_file:
+            - .env
+
+        depends_on:
+            db: { condition : service_healthy }
+
+        healthcheck:
+            test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/health"]
+            interval: 1s
+
+######################################################################## frontend
+
+    frontend:
+        build: ./frontend
+        container_name: frontend
+        ports: ["8080:80"]            # wystawienie portów w sieci hosta
+        depends_on:
+            backend: { condition : service_healthy }
 
 volumes:
   pgdata:
