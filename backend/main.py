@@ -3,6 +3,7 @@ import os
 import psycopg
 from pydantic import BaseModel
 from psycopg import OperationalError
+from psycopg.rows import dict_row
 
 
 DB = os.environ["DATABASE_URL"]  # adres bazy przychodzi z zewnątrz (Compose)
@@ -39,7 +40,7 @@ with psycopg.connect(DB, row_factory=dict_row) as conn:  # przy starcie tworzeni
                     conditions text, 
                     wind_speed real, 
                     humidity real, 
-                    pressure real
+                    pressure real,
                     UNIQUE (city, day_offset)
                 )
             """)
@@ -95,7 +96,7 @@ def post_weather(weather: Weather):
     with psycopg.connect(DB, row_factory=dict_row) as conn:
         placeholders = ", ".join(["%s"] * len(SEED[0]))
         values = tuple(weather.model_dump().values())
-        row = conn.execute(f"INSERT INTO pogoda ({FIELDS}) VALUES ({placeholders})", values).fetchone()
+        row = conn.execute(f"INSERT INTO pogoda ({FIELDS}) VALUES ({placeholders}) RETURNING *", values).fetchone()
 
     return row
 
