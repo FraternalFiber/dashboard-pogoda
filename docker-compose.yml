@@ -5,10 +5,11 @@ services:
     db:
         build: ./database
         container_name: postgres_db
-        ports: ["5432:5432"]
+        # ports: ["5432:5432"]
         env_file:
         - .env
-        volumes: ["./database/data:/var/lib/postgresql/data"]
+        volumes:
+            - pgdata:/var/lib/postgresql/data
 
         environment:
             POSTGRES_USER: ${POSTGRES_USER}
@@ -35,7 +36,7 @@ services:
             db: { condition : service_healthy }
 
         healthcheck:
-            test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/health"]
+            test: ["CMD", "curl", "-f", "http://0.0.0.0:8000/health"]
             interval: 1s
             timeout: 3s
             retries: 5
@@ -50,5 +51,4 @@ services:
             backend: { condition : service_healthy }
 
 volumes:
-  pgdata:
-
+    pgdata:
