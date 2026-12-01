@@ -1,0 +1,69 @@
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    max-width: 500px;
+    margin: 40px auto;
+    padding: 0 16px;
+    line-height: 1.5;
+    color: #222;
+}
+
+header, section, footer {
+    margin-bottom: 24px;
+}
+
+/* menu na górze */
+nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 8px;
+}
+
+nav a {
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #222;
+}
+
+nav a:hover {
+    background: #eee;
+}
+
+nav a.active {
+    background: #222;
+    color: #fff;
+}
+
+.card {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.current-temp {
+    font-size: 3rem;
+    font-weight: bold;
+    margin: 8px 0;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+    border-top: 1px solid #eee;
+    padding-top: 12px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+th, td {
+    padding: 8px 4px;
+    border-bottom: 1px solid #eee;
+}
