@@ -2,3 +2,5 @@
 database/data
 database/data/*
 test_api.sh
+.idea/
+.DS_Store

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pogoda - aktualna</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Aplikacja Pogodowa</h1>
+    </header>
+
+    <!-- Menu do przełączania widoków -->
+    <nav>
+        <a href="/" class="active">Aktualna pogoda</a>
+        <a href="/forecast">Prognoza na 3 dni</a>
+    </nav>
+
+    <main>
+        <!-- Główna karta z aktualną pogodą -->
+        <section class="card">
+            <div>
+                <h2 id="city-name" style="margin: 0;">Warszawa</h2>
+                <small id="current-date">Środa, 2.12.2026</small>
+            </div>
+
+            <!-- Ikona i temperatura -->
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span id="weather-icon" style="font-size: 3rem;">⛅</span>
+                <div>
+                    <div class="current-temp" id="temperature">18°C</div>
+                    <div id="weather-desc">Częściowo słonecznie</div>
+                </div>
+            </div>
+
+            <!-- Szczegółowe parametry -->
+            <div class="details-grid">
+                <div>Odczuwalna: <b id="feels-like">17°C</b></div>
+                <div>Wiatr: <b id="wind-speed">15 km/h</b></div>
+                <div>Wilgotność: <b id="humidity">65%</b></div>
+                <div>Ciśnienie: <b id="pressure">1015 hPa</b></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <small>Źródło danych: Przykładowe dane statyczne</small>
+    </footer>
+
+    <div id='db-status'></div>
+
+<script src="script.js"></script>
+</body>
+</html>
