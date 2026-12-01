@@ -155,7 +155,6 @@ def test_database():
     except Exception as e:
         return {"status": "err", "message": str(e)}
 
-
 @app.get("/health")
 def health_check():
     return {"condition": "service_healthy"}
