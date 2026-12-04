@@ -112,6 +112,89 @@ if (document.getElementById('forecast-body')) {
 }
 
 
+// === WYSZUKIWANIE MIAST ===
+const searchInput = document.getElementById('search-input');
+const suggestionsList = document.getElementById('suggestions');
+const isForecastPage = location.pathname.endsWith('/forecast');
+
+// Przejście do wybranego miasta w tym samym widoku
+function goToCity(name) {
+    let url = '/' + encodeURIComponent(name);
+    if (isForecastPage) {
+        url = url + '/forecast';
+    }
+    location.href = url;
+}
+
+function showSuggestions(cities, query) {
+    suggestionsList.innerHTML = '';
+
+    // Puste pole powoduje wyświetlenie nagłówka nad popularnymi miastami
+    if (query === '') {
+        const title = document.createElement('li');
+        title.textContent = 'Popularne miasta';
+        title.className = 'suggestions-title';
+        suggestionsList.appendChild(title);
+    }
+
+    // Gdy nie znaleziono pasującego miasta
+    if (cities.length === 0) {
+        const empty = document.createElement('li');
+        empty.textContent = 'Brak pasujących miast';
+        empty.className = 'suggestions-empty';
+        suggestionsList.appendChild(empty);
+    }
+
+    // Gdy znaleziono miasta
+    cities.forEach(name => {
+        const li = document.createElement('li');
+        li.textContent = name;
+        li.className = 'suggestion';
+        li.addEventListener('click', () => goToCity(name));
+        suggestionsList.appendChild(li);
+    });
+
+    suggestionsList.style.display = 'block';
+}
+
+function loadSuggestions() {
+    const query = searchInput.value.trim();
+
+    fetch(`${API_URL}/cities?q=${encodeURIComponent(query)}`)
+        .then(response => response.json())
+        .then(cities => {
+            if (query === searchInput.value.trim()) {
+                showSuggestions(cities, query);
+            }
+        })
+        .catch(error => console.error('Błąd pobierania miast:', error));
+}
+
+searchInput.addEventListener('click', loadSuggestions);
+searchInput.addEventListener('input', loadSuggestions);
+
+searchInput.addEventListener('keydown', event => {
+    // Po kliknięciu Enter przejdź do pierwszego miasta z listy
+    if (event.key === 'Enter') {
+        const first = suggestionsList.querySelector('.suggestion');
+        if (first) {
+            goToCity(first.textContent);
+        }
+    }
+
+    if (event.key === 'Escape') {
+        suggestionsList.style.display = 'none';
+    }
+});
+
+// Kliknięcie poza wyszukiwarką ukrywa listę
+document.addEventListener('click', event => {
+    if (!document.getElementById('search-box').contains(event.target)) {
+        suggestionsList.style.display = 'none';
+    }
+});
+
+
 // Status połączenia z bazą danych (na potrzeby testowe)
 const dbStatus = document.getElementById('db-status');
 if (dbStatus) {

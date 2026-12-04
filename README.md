@@ -30,14 +30,15 @@ class Weather(BaseModel):
 
 ## Endpointy
  
-| Metoda | Adres                      | Co robi                                                                   | Kody odpowiedzi                                                          |
-|--------|----------------------------|---------------------------------------------------------------------------|--------------------------------------------------------------------------|
-| GET    | `/weather/{city}`          | Zwraca aktualną pogodę dla podanego miasta                                | 200, 404 (brak miasta)                                                   |
-| GET    | `/weather/{city}/forecast` | Zwraca prognozę pogody na 3 kolejne dni dla podanego miasta               | 200, 404 (brak prognozy)                                                 |
-| POST   | `/weather`                 | Dodaje nowy wpis z pogodą do bazy (jeśli miasta nie ma, to też je dodaje) | 200, 400 (błędne dane), 409 (taki wpis już istnieje), 422 (brakuje pola) |
-| DELETE | `/weather/{city}`          | Usuwa miasto z bazy                                                       | 200, 404 (brak miasta)                                                   |
-| GET    | `/health`                  | Sprawdza, czy backend działa (używane przez Docker)                       | 200                                                                      |
-| GET    | `/db-test`                 | Sprawdza połączenie z bazą danych                                         | 200                                                                      |
+| Metoda | Adres                      | Co robi                                                                                                                                   | Kody odpowiedzi                                                          |
+|--------|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------|
+| GET    | `/weather/{city}`          | Zwraca aktualną pogodę dla podanego miasta                                                                                                | 200, 404 (brak miasta)                                                   |
+| GET    | `/weather/{city}/forecast` | Zwraca prognozę pogody na 3 kolejne dni dla podanego miasta                                                                               | 200, 404 (brak prognozy)                                                 |
+| GET    | `/cities?q=...`            | Zwraca listę miast do podpowiedzi w wyszukiwarce: miasta zaczynające się na daną literę lub listę popularnych miast, jeśli `q` jest puste | 200                                                                      |
+| POST   | `/weather`                 | Dodaje nowy wpis z pogodą do bazy (jeśli miasta nie ma, to też je dodaje)                                                                 | 200, 400 (błędne dane), 409 (taki wpis już istnieje), 422 (brakuje pola) |
+| DELETE | `/weather/{city}`          | Usuwa miasto z bazy                                                                                                                       | 200, 404 (brak miasta)                                                   |
+| GET    | `/health`                  | Sprawdza, czy backend działa (używane przez Docker)                                                                                       | 200                                                                      |
+| GET    | `/db-test`                 | Sprawdza połączenie z bazą danych                                                                                                         | 200                                                                      |
 
 ## Walidacja danych (kod 400)
  
