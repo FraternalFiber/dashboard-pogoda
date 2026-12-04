@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pogoda - prognoza</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 
@@ -14,14 +14,17 @@
 
     <!-- Menu do przełączania widoków -->
     <nav>
-        <a href="/">Aktualna pogoda</a>
-        <a href="/forecast" class="active">Prognoza na 3 dni</a>
+        <a id="link-current" href="/">Aktualna pogoda</a>
+        <a id="link-forecast" href="/forecast" class="active">Prognoza na 3 dni</a>
     </nav>
 
     <main>
+        <!-- Ewentualny komunikat o błędzie -->
+        <p id="error" style="color: red;"></p>
+
         <!-- Prognoza na kolejne 3 dni -->
-        <section class="card">
-            <h2 id="city-name" style="margin: 0;">Warszawa</h2>
+        <section class="card" id="forecast-section">
+            <h2 id="city-name" style="margin: 0;">Ładowanie...</h2>
             <h3>Prognoza na najbliższe 3 dni</h3>
             <table>
                 <thead>
@@ -32,26 +35,7 @@
                         <th>Temp.</th>
                     </tr>
                 </thead>
-                <tbody id="forecast-body">
-                    <tr>
-                        <td>3.12</td>
-                        <td>Czwartek</td>
-                        <td>☀️ Słonecznie</td>
-                        <td>20°C / 11°C</td>
-                    </tr>
-                    <tr>
-                        <td>4.12</td>
-                        <td>Piątek</td>
-                        <td>🌧️ Deszcz</td>
-                        <td>15°C / 9°C</td>
-                    </tr>
-                    <tr>
-                        <td>5.12</td>
-                        <td>Sobota</td>
-                        <td>⛅ Przelotne chmury</td>
-                        <td>17°C / 10°C</td>
-                    </tr>
-                </tbody>
+                <tbody id="forecast-body"></tbody>
             </table>
         </section>
     </main>
@@ -62,5 +46,6 @@
 
     <div id='db-status'></div>
 
+<script src="/script.js"></script>
 </body>
 </html>

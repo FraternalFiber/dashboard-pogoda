@@ -14,33 +14,36 @@
 
     <!-- Menu do przełączania widoków -->
     <nav>
-        <a href="/" class="active">Aktualna pogoda</a>
-        <a href="/forecast">Prognoza na 3 dni</a>
+        <a id="link-current" href="/" class="active">Aktualna pogoda</a>
+        <a id="link-forecast" href="/forecast">Prognoza na 3 dni</a>
     </nav>
 
     <main>
+        <!-- Ewentualny komunikat o błędzie -->
+        <p id="error" style="color: red;"></p>
+
         <!-- Główna karta z aktualną pogodą -->
-        <section class="card">
+        <section class="card" id="weather-card">
             <div>
-                <h2 id="city-name" style="margin: 0;">Warszawa</h2>
-                <small id="current-date">Środa, 2.12.2026</small>
+                <h2 id="city-name" style="margin: 0;">Ładowanie...</h2>
+                <small id="current-date">-</small>
             </div>
 
             <!-- Ikona i temperatura -->
             <div style="display: flex; align-items: center; gap: 12px;">
-                <span id="weather-icon" style="font-size: 3rem;">⛅</span>
+                <span id="weather-icon" style="font-size: 3rem;">-</span>
                 <div>
-                    <div class="current-temp" id="temperature">18°C</div>
-                    <div id="weather-desc">Częściowo słonecznie</div>
+                    <div class="current-temp" id="temperature">-</div>
+                    <div id="weather-desc">-</div>
                 </div>
             </div>
 
             <!-- Szczegółowe parametry -->
             <div class="details-grid">
-                <div>Odczuwalna: <b id="feels-like">17°C</b></div>
-                <div>Wiatr: <b id="wind-speed">15 km/h</b></div>
-                <div>Wilgotność: <b id="humidity">65%</b></div>
-                <div>Ciśnienie: <b id="pressure">1015 hPa</b></div>
+                <div>Odczuwalna: <b id="feels-like">-</b></div>
+                <div>Wiatr: <b id="wind-speed">-</b></div>
+                <div>Wilgotność: <b id="humidity">-</b></div>
+                <div>Ciśnienie: <b id="pressure">-</b></div>
             </div>
         </section>
     </main>
