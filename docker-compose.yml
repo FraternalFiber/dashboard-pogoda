@@ -50,5 +50,13 @@ services:
         depends_on:
             backend: { condition : service_healthy }
 
+        develop:
+          watch:
+            - action: sync
+              path: ./frontend/data
+              target: /usr/share/nginx/html
+            - action: rebuild
+              path: ./frontend/nginx.conf
+
 volumes:
     pgdata:
