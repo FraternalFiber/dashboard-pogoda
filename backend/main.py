@@ -59,7 +59,7 @@ def get_weather(city: str):
         SELECT c.name AS city, f.*
         FROM forecasts f
         JOIN cities c ON f.city_id = c.id
-        WHERE c.name = %s AND f.day_offset = 0
+        WHERE lower(c.name) = lower(%s) AND f.day_offset = 0
     """
     with psycopg.connect(DB, row_factory=dict_row) as conn:
         row = conn.execute(sql, (city,)).fetchone()
@@ -76,7 +76,7 @@ def get_forecast(city: str):
         SELECT c.name AS city, f.*
         FROM forecasts f
         JOIN cities c ON f.city_id = c.id
-        WHERE c.name = %s AND f.day_offset > 0
+        WHERE lower(c.name) = lower(%s) AND f.day_offset > 0
         ORDER BY f.day_offset
     """
     with psycopg.connect(DB, row_factory=dict_row) as conn:
