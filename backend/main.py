@@ -87,7 +87,7 @@ def get_forecast(city: str):
     return rows
 
 
-POPULAR_CITIES = ["Warszawa", "Poznań", "Kraków"]
+POPULAR_CITIES = ["Warszawa", "Poznań", "Kraków", "Wrocław", "Gdańsk"]
 
 # GET: lista miast do wyszukiwarki (podpowiedzi)
 @app.get("/cities")
