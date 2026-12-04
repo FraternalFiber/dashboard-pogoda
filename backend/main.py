@@ -87,6 +87,35 @@ def get_forecast(city: str):
     return rows
 
 
+POPULAR_CITIES = ["Warszawa", "Poznań", "Kraków"]
+
+# GET: lista miast do wyszukiwarki (podpowiedzi)
+@app.get("/cities")
+def get_cities(q: str = ""):
+    q = q.strip()
+
+    with psycopg.connect(DB, row_factory=dict_row) as conn:
+        if q == "":
+            # puste pole zwraca listę popularnych miast
+            rows = conn.execute(
+                "SELECT name FROM cities WHERE name = ANY(%s)",
+                (POPULAR_CITIES,),
+            ).fetchall()
+        else:
+            # zwraca miasta zaczynające się na wpisane litery
+            rows = conn.execute(
+                "SELECT name FROM cities WHERE starts_with(lower(name), lower(%s)) ORDER BY name LIMIT 5",
+                (q,),
+            ).fetchall()
+
+    names = [row["name"] for row in rows]
+
+    if q == "":
+        names.sort(key=POPULAR_CITIES.index)
+
+    return names
+
+
 # POST: dodanie nowego rekordu do bazy danych
 @app.post("/weather")
 def post_weather(weather: Weather):
