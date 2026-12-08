@@ -67,3 +67,49 @@ th, td {
     padding: 8px 4px;
     border-bottom: 1px solid #eee;
 }
+
+/* wyszukiwarka miast */
+.search {
+    position: relative;
+    margin-bottom: 16px;
+}
+
+.search input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    font-size: 1rem;
+}
+
+.suggestions {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 10;
+}
+
+.suggestions li {
+    padding: 8px 12px;
+}
+
+.suggestion {
+    cursor: pointer;
+}
+
+.suggestion:hover {
+    background: #eee;
+}
+
+.suggestions-title, .suggestions-empty {
+    color: #777;
+    font-size: 0.85rem;
+}
