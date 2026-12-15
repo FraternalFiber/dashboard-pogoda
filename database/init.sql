@@ -1,7 +1,8 @@
 -- 1. Tabela z nazwami miast i ich ID
 CREATE TABLE IF NOT EXISTS cities (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL UNIQUE
+    name VARCHAR(100) NOT NULL UNIQUE,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 -- 2. Tabela z danymi pogodowymi powiązana z tabelą cities
@@ -17,7 +18,19 @@ CREATE TABLE IF NOT EXISTS forecasts (
     wind_speed DOUBLE PRECISION NOT NULL,
     humidity DOUBLE PRECISION NOT NULL,
     pressure DOUBLE PRECISION NOT NULL,
+    deleted BOOLEAN NOT NULL DEFAULT FALSE,
     UNIQUE (city_id, day_offset)
+);
+
+-- 3. Tabela historii zmian powiązana z zasobami
+CREATE TABLE IF NOT EXISTS history (
+    id SERIAL PRIMARY KEY,
+    city_id INTEGER REFERENCES cities(id) ON DELETE CASCADE,
+    forecast_id INTEGER REFERENCES forecasts(id) ON DELETE CASCADE,
+    action VARCHAR(10) NOT NULL CHECK (action IN ('INSERT', 'UPDATE', 'DELETE')),
+    changed_by VARCHAR(100) NOT NULL,
+    changed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    details TEXT
 );
 
 -- Wstawienie unikalnych miast

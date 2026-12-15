@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel sterujący pogodą</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="panel-page">
+
+    <main>
+        <h1>Panel sterujący pogodą</h1>
+
+        <form id="weather-form">
+            <div class="table-wrapper">
+                <table class="panel-table">
+                    <thead>
+                        <tr>
+                            <th>Miasto (city)</th>
+                            <th>Dzień (day_offset)</th>
+                            <th>Temperatura</th>
+                            <th>Temp. min</th>
+                            <th>Temp. max</th>
+                            <th>Odczuwalna</th>
+                            <th>Warunki</th>
+                            <th>Wiatr (km/h)</th>
+                            <th>Wilgotność (%)</th>
+                            <th>Ciśnienie (hPa)</th>
+                            <th>Kto dodaje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="text" name="city" placeholder="np. Poznań" required></td>
+                            <td><input type="number" name="day_offset" min="0" max="3" step="1" value="0" required></td>
+                            <td><input type="number" name="temperature" min="-100" max="70" step="0.1" placeholder="10.5" required></td>
+                            <td><input type="number" name="temp_min" min="-100" max="70" step="0.1" placeholder="6.0" required></td>
+                            <td><input type="number" name="temp_max" min="-100" max="70" step="0.1" placeholder="13.0" required></td>
+                            <td><input type="number" name="feels_like" min="-100" max="70" step="0.1" placeholder="8.5" required></td>
+                            <td>
+                                <input type="text" name="conditions" list="conditions-list" placeholder="Sunny" required>
+                                <datalist id="conditions-list">
+                                    <option value="Sunny">
+                                    <option value="Cloudy">
+                                    <option value="Rain">
+                                    <option value="Snow">
+                                    <option value="Fog">
+                                    <option value="Windy">
+                                </datalist>
+                            </td>
+                            <td><input type="number" name="wind_speed" min="0" step="0.1" placeholder="12.0" required></td>
+                            <td><input type="number" name="humidity" min="0" max="100" step="0.1" placeholder="65" required></td>
+                            <td><input type="number" name="pressure" min="850" max="1100" step="0.1" placeholder="1013" required></td>
+                            <td><input type="text" name="changed_by" placeholder="np. admin"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="submit" class="panel-submit">Wyślij</button>
+            <div id="form-status"></div>
+        </form>
+    </main>
+
+    <!-- Miejsce na spory obrazek po prawej na dole -->
+    <div class="bottom-right-image">
+        <div class="image-box">
+            <img src="obrazek.png" alt="Miejsce na obrazek" onerror="this.style.display='none'; this.parentElement.textContent='Miejsce na obrazek (420x280)';">
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
