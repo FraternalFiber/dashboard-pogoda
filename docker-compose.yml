@@ -9,14 +9,14 @@ services:
         environment:
           POSTGRES_USER: ${POSTGRES_USER:-pogoda_user}
           POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-przykladowe_haslo}
-          POSTGRES_DB: ${POSTGRES_DB-pogoda_db}
+          POSTGRES_DB: ${POSTGRES_DB:-pogoda_db}
         volumes:
           - pgdata:/var/lib/postgresql/data
         networks:
           - db_net # sieć z backendem
 
         healthcheck:
-            test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER}", "-d", "${POSTGRES_DB}"]
+            test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER:-pogoda_user}", "-d", "${POSTGRES_DB:-pogoda_db}"]
             interval: 2s
             timeout: 3s
             retries: 5
@@ -26,7 +26,7 @@ services:
     backend:
         build: ./backend              # obraz backendu z Dockerfile
         container_name: backend
-        ports: ["8000:8000"]
+#        ports: ["8000:8000"]
         environment:
           DATABASE_URL: postgresql://${POSTGRES_USER:-pogoda_user}:${POSTGRES_PASSWORD:-przykladowe_haslo}@db:5432/${POSTGRES_DB:-pogoda_db}
         networks:
@@ -64,6 +64,7 @@ services:
 networks:
   db_net:
     driver: bridge
+    internal: true
   web_net:
     driver: bridge
 

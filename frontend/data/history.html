@@ -7,12 +7,21 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body class="history-page">
+    <!-- Menu sekcji: pogoda / panel / historia -->
+    <nav class="nav-admin">
+        <a href="/">Pogoda</a>
+        <a href="/panel">Panel sterowania</a>
+        <a href="/history" class="active">Historia zmian</a>
+    </nav>
 
     <main id="history-page">
         <div class="history-header">
             <h1 id="history-title">Historia zmian</h1>
             <div class="history-controls">
-                <input type="text" id="history-city-filter" placeholder="Wpisz miasto (np. Warszawa)">
+                <div class="search" id="search-box">
+                    <input type="text" id="search-input" placeholder="Wyszukaj miasto..." autocomplete="off">
+                    <ul class="suggestions" id="suggestions"></ul>
+                </div>
                 <button type="button" id="history-filter-btn" class="panel-submit">Pokaż miasto</button>
                 <a href="/history" class="history-link">Cała historia</a>
                 <a href="/panel" class="history-link">Panel pogody</a>
