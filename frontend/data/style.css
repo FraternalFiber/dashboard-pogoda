@@ -198,8 +198,8 @@ color: #b91c1c;
 }
 
 .image-box {
-    width: 420px;
-    height: 280px;
+    width: 891px;
+    height: 1205px;
     border: 2px dashed #cccccc;
     border-radius: 8px;
     display: flex;
@@ -215,4 +215,141 @@ color: #b91c1c;
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+/* === HISTORIA ZMIAN === */
+body.history-page {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 24px;
+    min-height: 100vh;
+    background-color: #ffffff;
+    box-sizing: border-box;
+}
+
+.history-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.history-header h1 {
+    margin: 0;
+}
+
+.history-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.history-controls input {
+    padding: 8px 10px;
+    border: 1px solid #bbbbbb;
+    border-radius: 4px;
+    font-size: 0.95rem;
+}
+
+.history-link {
+    padding: 9px 14px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #222222;
+    font-size: 0.95rem;
+    background-color: #f9f9f9;
+}
+
+.history-link:hover {
+    background-color: #eeeeee;
+}
+
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.badge-insert {
+    background-color: #15803d;
+}
+
+.badge-update {
+    background-color: #2563eb;
+}
+
+.badge-delete {
+    background-color: #b91c1c;
+}
+
+.delete-section {
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e5e5;
+}
+
+.delete-section h2 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 1.2rem;
+}
+
+.delete-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.delete-controls select,
+.delete-controls input {
+    padding: 9px 10px;
+    border: 1px solid #bbbbbb;
+    border-radius: 4px;
+    font-size: 0.95rem;
+}
+
+.delete-controls select {
+    min-width: 340px;
+}
+
+.panel-delete {
+    padding: 10px 20px;
+    font-size: 1rem;
+    background-color: #dc2626;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.panel-delete:hover {
+    background-color: #b91c1c;
+}
+
+#delete-status {
+margin-top: 12px;
+font-size: 0.95rem;
+font-weight: bold;
+}
+
+#delete-status.success {
+color: #15803d;
+}
+
+#delete-status.error {
+color: #b91c1c;
+}
+
+.delete-controls .search {
+    margin-bottom: 0;
+    min-width: 240px;
 }

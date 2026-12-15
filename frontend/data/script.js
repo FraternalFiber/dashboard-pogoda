@@ -124,8 +124,15 @@ const suggestionsList = document.getElementById('suggestions');
 const searchBox = document.getElementById('search-box');
 const isForecastPage = location.pathname.endsWith('/forecast');
 
-// Przejście do wybranego miasta w tym samym widoku
+// Przejście do wybranego miasta w tym samym widoku (lub załadowanie rekordów w panelu)
 function goToCity(name) {
+    if (document.getElementById('delete-forecast-select')) {
+        searchInput.value = name;
+        suggestionsList.style.display = 'none';
+        loadDeleteList(name);
+        return;
+    }
+
     let url = '/' + encodeURIComponent(name);
     if (isForecastPage) {
         url = url + '/forecast';
@@ -203,8 +210,101 @@ if (searchInput && suggestionsList && searchBox) {
     });
 }
 
+// === PANEL STERUJĄCY POGODĄ (DODAWANIE I USUWANIE DANYCH) ===
+const deleteSelect = document.getElementById('delete-forecast-select');
+const deleteBtn = document.getElementById('delete-forecast-btn');
+const deleteChangedBy = document.getElementById('delete-changed-by');
+const deleteStatus = document.getElementById('delete-status');
+let selectedDeleteCity = null;
 
-// === PANEL STERUJĄCY POGODĄ (DODAWANIE DANYCH) ===
+function resetDeleteList(message = 'Najpierw wybierz miasto...') {
+    if (!deleteSelect) return;
+    selectedDeleteCity = null;
+    deleteSelect.innerHTML = `<option value="">${message}</option>`;
+    deleteSelect.disabled = true;
+}
+
+async function loadDeleteList(cityName) {
+    if (!deleteSelect) return;
+    if (!cityName) {
+        resetDeleteList();
+        return;
+    }
+
+    selectedDeleteCity = cityName;
+    deleteSelect.disabled = true;
+    deleteSelect.innerHTML = '<option value="">Ładowanie rekordów...</option>';
+
+    try {
+        const response = await fetch(`${API_URL}/forecasts?city=${encodeURIComponent(cityName)}`);
+        const rows = await response.json();
+
+        deleteSelect.innerHTML = '';
+        if (rows.length === 0) {
+            resetDeleteList(`Brak aktywnych wpisów dla: ${cityName}`);
+            return;
+        }
+
+        rows.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = `dzień ${item.day_offset} | ${item.temperature}°C | ${item.conditions} (ID: ${item.id})`;
+            deleteSelect.appendChild(opt);
+        });
+        deleteSelect.disabled = false;
+    } catch (error) {
+        resetDeleteList('Błąd ładowania listy');
+    }
+}
+
+if (deleteSelect && deleteBtn) {
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            if (searchInput.value.trim() !== selectedDeleteCity) {
+                resetDeleteList();
+            }
+        });
+    }
+
+    deleteBtn.addEventListener('click', async () => {
+        const forecastId = deleteSelect.value;
+        if (!forecastId) {
+            deleteStatus.textContent = 'Wybierz miasto, a potem rekord z listy';
+            deleteStatus.className = 'error';
+            return;
+        }
+
+        if (!confirm('Czy na pewno chcesz usunąć wybrany rekord?')) {
+            return;
+        }
+
+        deleteStatus.textContent = 'Usuwanie...';
+        deleteStatus.className = '';
+
+        const user = deleteChangedBy.value.trim();
+        const query = user ? `?changed_by=${encodeURIComponent(user)}` : '';
+
+        try {
+            const response = await fetch(`${API_URL}/forecasts/${encodeURIComponent(forecastId)}${query}`, {
+                method: 'DELETE'
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                deleteStatus.textContent = `Usunięto wpis (ID: ${data.id})`;
+                deleteStatus.className = 'success';
+                await loadDeleteList(selectedDeleteCity);
+            } else {
+                deleteStatus.textContent = `Błąd: ${data.detail || 'Nie udało się usunąć wpisu'}`;
+                deleteStatus.className = 'error';
+            }
+        } catch (error) {
+            deleteStatus.textContent = `Błąd połączenia z API: ${error.message}`;
+            deleteStatus.className = 'error';
+        }
+    });
+}
+
 const weatherForm = document.getElementById('weather-form');
 if (weatherForm) {
     const statusDiv = document.getElementById('form-status');
@@ -243,6 +343,9 @@ if (weatherForm) {
                 statusDiv.textContent = `Zapisano prognozę dla ${data.city} (ID: ${data.id})`;
                 statusDiv.className = 'success';
                 weatherForm.reset();
+                if (selectedDeleteCity && selectedDeleteCity.toLowerCase() === data.city.toLowerCase()) {
+                    loadDeleteList(selectedDeleteCity);
+                }
             } else {
                 statusDiv.textContent = `Błąd: ${data.detail || 'Nie udało się zapisać danych'}`;
                 statusDiv.className = 'error';
@@ -254,20 +357,132 @@ if (weatherForm) {
     });
 }
 
+// === HISTORIA ZMIAN ===
+const historyPage = document.getElementById('history-page');
+if (historyPage) {
+    const titleEl = document.getElementById('history-title');
+    const errorEl = document.getElementById('history-error');
+    const forecastBody = document.getElementById('forecast-history-body');
+    const cityBody = document.getElementById('city-history-body');
+    const filterInput = document.getElementById('history-city-filter');
+    const filterBtn = document.getElementById('history-filter-btn');
 
-// Status połączenia z bazą danych (na potrzeby testowe)
-const dbStatus = document.getElementById('db-status');
-if (dbStatus) {
-    fetch(`${API_URL}/db-test`)
-    .then(response => response.json())
-    .then(data => {
-        if (data.status === "connected") {
-            dbStatus.innerHTML = 'Połączono z bazą danych';
-            dbStatus.style.color = 'green';
+    const pathParts = location.pathname.split('/').filter(Boolean);
+    const isCityHistory = pathParts.length === 2 && pathParts[1] === 'history';
+    const targetCity = isCityHistory ? decodeURIComponent(pathParts[0]) : null;
+
+    if (targetCity) {
+        titleEl.textContent = `Historia zmian – ${targetCity}`;
+        filterInput.value = targetCity;
+    } else {
+        titleEl.textContent = 'Historia wszystkich zmian';
+    }
+
+    function goToCityHistory() {
+        const name = filterInput.value.trim();
+        if (name === '') {
+            location.href = '/history';
         } else {
-            dbStatus.innerHTML = 'Błąd połączenia z bazą danych';
-            dbStatus.style.color = 'red';
+            location.href = '/' + encodeURIComponent(name) + '/history';
+        }
+    }
+
+    filterBtn.addEventListener('click', goToCityHistory);
+    filterInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+            goToCityHistory();
+        }
+    });
+
+    function formatDate(isoString) {
+        return new Date(isoString).toLocaleString('pl-PL');
+    }
+
+    function createActionBadge(action) {
+        const span = document.createElement('span');
+        span.textContent = action;
+        span.className = `badge badge-${action.toLowerCase()}`;
+        return span;
+    }
+
+    const endpoint = targetCity
+    ? `${API_URL}/${encodeURIComponent(targetCity)}/history`
+    : `${API_URL}/history`;
+
+    fetch(endpoint)
+    .then(async response => {
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.detail || 'Błąd pobierania historii');
+        }
+        return data;
+    })
+    .then(rows => {
+        const forecastRows = rows.filter(r => r.forecast_id !== null);
+        const cityRows = rows.filter(r => r.forecast_id === null);
+
+        forecastBody.innerHTML = '';
+        if (forecastRows.length === 0) {
+            forecastBody.innerHTML = '<tr><td colspan="8">Brak wpisów w historii prognoz</td></tr>';
+        } else {
+            forecastRows.forEach(item => {
+                const tr = document.createElement('tr');
+                const values = [
+                    item.id,
+                    item.city ?? '-',
+                    item.forecast_id,
+                    item.day_offset ?? '-',
+                    null,
+                    item.changed_by,
+                    formatDate(item.changed_at),
+                        item.details ?? '-'
+                ];
+
+                values.forEach((val, idx) => {
+                    const td = document.createElement('td');
+                    if (idx === 4) {
+                        td.appendChild(createActionBadge(item.action));
+                    } else {
+                        td.textContent = val;
+                    }
+                    tr.appendChild(td);
+                });
+                forecastBody.appendChild(tr);
+            });
+        }
+
+        cityBody.innerHTML = '';
+        if (cityRows.length === 0) {
+            cityBody.innerHTML = '<tr><td colspan="7">Brak wpisów w historii miast</td></tr>';
+        } else {
+            cityRows.forEach(item => {
+                const tr = document.createElement('tr');
+                const values = [
+                    item.id,
+                    item.city_id ?? '-',
+                    item.city ?? '-',
+                    null,
+                    item.changed_by,
+                    formatDate(item.changed_at),
+                        item.details ?? '-'
+                ];
+
+                values.forEach((val, idx) => {
+                    const td = document.createElement('td');
+                    if (idx === 3) {
+                        td.appendChild(createActionBadge(item.action));
+                    } else {
+                        td.textContent = val;
+                    }
+                    tr.appendChild(td);
+                });
+                cityBody.appendChild(tr);
+            });
         }
     })
-    .catch(error => console.error('Błąd pobierania danych:', error));
+    .catch(error => {
+        errorEl.textContent = error.message;
+        forecastBody.innerHTML = '<tr><td colspan="8">Błąd ładowania danych</td></tr>';
+        cityBody.innerHTML = '<tr><td colspan="7">Błąd ładowania danych</td></tr>';
+    });
 }
