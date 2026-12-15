@@ -340,16 +340,16 @@ if (weatherForm) {
 
         const payload = {
             city: weatherForm.city.value.trim(),
-                                 day_offset: parseInt(weatherForm.day_offset.value, 10),
-                                 temperature: parseFloat(weatherForm.temperature.value),
-                                 temp_min: parseFloat(weatherForm.temp_min.value),
-                                 temp_max: parseFloat(weatherForm.temp_max.value),
-                                 feels_like: parseFloat(weatherForm.feels_like.value),
-                                 conditions: weatherForm.conditions.value.trim(),
-                                 wind_speed: parseFloat(weatherForm.wind_speed.value),
-                                 humidity: parseFloat(weatherForm.humidity.value),
-                                 pressure: parseFloat(weatherForm.pressure.value),
-                                 changed_by: weatherForm.changed_by.value.trim() || null
+             day_offset: parseInt(weatherForm.day_offset.value || '0', 10),
+             temperature: parseFloat(weatherForm.temperature.value || '10.5'),
+             temp_min: parseFloat(weatherForm.temp_min.value || '6.0'),
+             temp_max: parseFloat(weatherForm.temp_max.value || '13.0'),
+             feels_like: parseFloat(weatherForm.feels_like.value || '8.5'),
+             conditions: weatherForm.conditions.value.trim() || 'Sunny',
+             wind_speed: parseFloat(weatherForm.wind_speed.value) || '12.0',
+             humidity: parseFloat(weatherForm.humidity.value) || '65',
+             pressure: parseFloat(weatherForm.pressure.value) || '1013',
+             changed_by: weatherForm.changed_by.value.trim() || null
         };
 
         try {
