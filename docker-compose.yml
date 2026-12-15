@@ -6,16 +6,14 @@ services:
         build: ./database
         container_name: postgres_db
         # ports: ["5432:5432"]
-        env_file:
-        - .env
-        volumes:
-            - pgdata:/var/lib/postgresql/data
-
         environment:
-            POSTGRES_USER: ${POSTGRES_USER}
-            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-            POSTGRES_DB: ${POSTGRES_DB}
-
+          POSTGRES_USER: ${POSTGRES_USER:-pogoda_user}
+          POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-przykladowe_haslo}
+          POSTGRES_DB: ${POSTGRES_DB-pogoda_db}
+        volumes:
+          - pgdata:/var/lib/postgresql/data
+        networks:
+          - db_net # sieć z backendem
 
         healthcheck:
             test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER}", "-d", "${POSTGRES_DB}"]
@@ -29,14 +27,17 @@ services:
         build: ./backend              # obraz backendu z Dockerfile
         container_name: backend
         ports: ["8000:8000"]
-        env_file:
-            - .env
+        environment:
+          DATABASE_URL: postgresql://${POSTGRES_USER:-pogoda_user}:${POSTGRES_PASSWORD:-przykladowe_haslo}@db:5432/${POSTGRES_DB:-pogoda_db}
+        networks:
+          - db_net  # sieć z bazą danych
+          - web_net # sieć z frontendem
 
         depends_on:
             db: { condition : service_healthy }
 
         healthcheck:
-            test: ["CMD", "curl", "-f", "http://0.0.0.0:8000/health"]
+            test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
             interval: 1s
             timeout: 3s
             retries: 5
@@ -47,6 +48,8 @@ services:
         build: ./frontend
         container_name: frontend
         ports: ["8080:80"]            # wystawienie portów w sieci hosta
+        networks:
+          - web_net # sieć z backendem
         depends_on:
             backend: { condition : service_healthy }
 
@@ -57,6 +60,12 @@ services:
               target: /usr/share/nginx/html
             - action: rebuild
               path: ./frontend/nginx.conf
+
+networks:
+  db_net:
+    driver: bridge
+  web_net:
+    driver: bridge
 
 volumes:
     pgdata:
