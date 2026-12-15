@@ -105,7 +105,8 @@ th, td {
     cursor: pointer;
 }
 
-.suggestion:hover {
+.suggestion:hover,
+.suggestion.selected {
     background: #eee;
 }
 
