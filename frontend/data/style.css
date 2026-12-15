@@ -118,8 +118,8 @@ th, td {
 /* === PANEL STERUJĄCY POGODĄ === */
 body.panel-page {
     max-width: none;
-    margin: 0;
-    padding: 24px;
+    margin: 40px auto;
+    /*padding: 24px;*/
     min-height: 100vh;
     background-color: #ffffff;
     display: flex;
@@ -222,8 +222,8 @@ color: #b91c1c;
 body.history-page {
     width: 100%;
     max-width: none;
-    margin: 0;
-    padding: 24px;
+    margin: 40px auto;
+    /*padding: 24px;*/
     min-height: 100vh;
     background-color: #ffffff;
     box-sizing: border-box;
@@ -297,7 +297,8 @@ body.history-page {
     border-top: 1px solid #e5e5e5;
 }
 
-.delete-section h2 {
+.delete-section h2,
+body.history-page h2 {
     margin-top: 0;
     margin-bottom: 12px;
     font-size: 1.2rem;
@@ -350,7 +351,22 @@ color: #15803d;
 color: #b91c1c;
 }
 
-.delete-controls .search {
+.delete-controls .search,
+.history-controls .search {
     margin-bottom: 0;
     min-width: 240px;
+}
+
+/* menu sekcji (Pogoda / Panel pogody / Historia zmian) */
+nav.nav-admin a {
+    font-size: 0.9rem;
+}
+
+body.panel-page nav.nav-admin,
+body.history-page nav.nav-admin {
+    /*margin-top: 20px;*/
+    width: 100%;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
 }

@@ -126,6 +126,11 @@ const isForecastPage = location.pathname.endsWith('/forecast');
 
 // Przejście do wybranego miasta w tym samym widoku (lub załadowanie rekordów w panelu)
 function goToCity(name) {
+    if (document.getElementById('history-page')) {
+        location.href = '/' + encodeURIComponent(name) + '/history';
+        return;
+    }
+
     if (document.getElementById('delete-forecast-select')) {
         searchInput.value = name;
         suggestionsList.style.display = 'none';
@@ -383,7 +388,7 @@ if (historyPage) {
     const errorEl = document.getElementById('history-error');
     const forecastBody = document.getElementById('forecast-history-body');
     const cityBody = document.getElementById('city-history-body');
-    const filterInput = document.getElementById('history-city-filter');
+    const filterInput = searchInput;
     const filterBtn = document.getElementById('history-filter-btn');
 
     const pathParts = location.pathname.split('/').filter(Boolean);
@@ -407,11 +412,6 @@ if (historyPage) {
     }
 
     filterBtn.addEventListener('click', goToCityHistory);
-    filterInput.addEventListener('keydown', event => {
-        if (event.key === 'Enter') {
-            goToCityHistory();
-        }
-    });
 
     function formatDate(isoString) {
         return new Date(isoString).toLocaleString('pl-PL');
