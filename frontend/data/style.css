@@ -334,17 +334,20 @@ body.history-page h2 {
     background-color: #b91c1c;
 }
 
-#delete-status {
+#delete-status,
+#delete-city-status {
 margin-top: 12px;
 font-size: 0.95rem;
 font-weight: bold;
 }
 
-#delete-status.success {
+#delete-status.success,
+#delete-city-status.success {
 color: #15803d;
 }
 
-#delete-status.error {
+#delete-status.error,
+#delete-city-status.error {
 color: #b91c1c;
 }
 
