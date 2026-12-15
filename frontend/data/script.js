@@ -1,7 +1,7 @@
 const API_URL = '/api';
 
 // Pobieranie miasta z adresu URL
-const city = decodeURIComponent(location.pathname.split('/')[1])
+const city = decodeURIComponent(location.pathname.split('/')[1]);
 
 const WEATHER = {
     sunny:  { icon: '☀️', text: 'Słonecznie' },
@@ -32,74 +32,80 @@ function getShortDate(date) {
     return date.getDate() + '.' + (date.getMonth() + 1);
 }
 
-// Ustawianie linków na przyciskach w menu
-document.getElementById('link-current').href = '/' + encodeURIComponent(city);
-document.getElementById('link-forecast').href = '/' + encodeURIComponent(city) + '/forecast';
+// Ustawianie linków na przyciskach w menu (tylko jeśli istnieją na stronie)
+const linkCurrent = document.getElementById('link-current');
+const linkForecast = document.getElementById('link-forecast');
+if (linkCurrent) {
+    linkCurrent.href = '/' + encodeURIComponent(city);
+}
+if (linkForecast) {
+    linkForecast.href = '/' + encodeURIComponent(city) + '/forecast';
+}
 
 
 // === AKTUALNA POGODA ===
 function showCurrentWeather() {
     fetch(`${API_URL}/weather/${encodeURIComponent(city)}`)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Błąd');
-            }
-            return response.json();
-        })
-        .then(data => {
-            const today = new Date();
-            const info = getWeatherInfo(data.conditions);
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Błąd');
+        }
+        return response.json();
+    })
+    .then(data => {
+        const today = new Date();
+        const info = getWeatherInfo(data.conditions);
 
-            document.getElementById('city-name').textContent = data.city;
-            document.getElementById('current-date').textContent =
-                getDayName(today) + ', ' + today.getDate() + '.' + (today.getMonth() + 1) + '.' + today.getFullYear();
-            document.getElementById('weather-icon').textContent = info.icon;
-            document.getElementById('temperature').textContent = data.temperature + '°C';
-            document.getElementById('weather-desc').textContent = info.text;
-            document.getElementById('feels-like').textContent = data.feels_like + '°C';
-            document.getElementById('wind-speed').textContent = data.wind_speed + ' km/h';
-            document.getElementById('humidity').textContent = data.humidity + '%';
-            document.getElementById('pressure').textContent = data.pressure + ' hPa';
-        })
-        .catch(error => {
-            document.getElementById('error').textContent = 'Nie udało się pobrać pogody dla miasta: ' + city;
-            document.getElementById('weather-card').style.display = 'none';
-        });
+        document.getElementById('city-name').textContent = data.city;
+        document.getElementById('current-date').textContent =
+        getDayName(today) + ', ' + today.getDate() + '.' + (today.getMonth() + 1) + '.' + today.getFullYear();
+        document.getElementById('weather-icon').textContent = info.icon;
+        document.getElementById('temperature').textContent = data.temperature + '°C';
+        document.getElementById('weather-desc').textContent = info.text;
+        document.getElementById('feels-like').textContent = data.feels_like + '°C';
+        document.getElementById('wind-speed').textContent = data.wind_speed + ' km/h';
+        document.getElementById('humidity').textContent = data.humidity + '%';
+        document.getElementById('pressure').textContent = data.pressure + ' hPa';
+    })
+    .catch(error => {
+        document.getElementById('error').textContent = 'Nie udało się pobrać pogody dla miasta: ' + city;
+        document.getElementById('weather-card').style.display = 'none';
+    });
 }
 
 
 // === PROGNOZA ===
 function showForecast() {
     fetch(`${API_URL}/weather/${encodeURIComponent(city)}/forecast`)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Błąd');
-            }
-            return response.json();
-        })
-        .then(rows => {
-            const tbody = document.getElementById('forecast-body');
-            tbody.innerHTML = '';
-            document.getElementById('city-name').textContent = rows[0].city;
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Błąd');
+        }
+        return response.json();
+    })
+    .then(rows => {
+        const tbody = document.getElementById('forecast-body');
+        tbody.innerHTML = '';
+        document.getElementById('city-name').textContent = rows[0].city;
 
-            rows.forEach(item => {
-                const date = new Date();
-                date.setDate(date.getDate() + item.day_offset);
-                const info = getWeatherInfo(item.conditions);
+        rows.forEach(item => {
+            const date = new Date();
+            date.setDate(date.getDate() + item.day_offset);
+            const info = getWeatherInfo(item.conditions);
 
-                const tr = document.createElement('tr');
-                tr.innerHTML = '<td></td><td></td><td></td><td></td>';
-                tr.children[0].innerHTML = getShortDate(date);
-                tr.children[1].innerHTML = getDayName(date);
-                tr.children[2].textContent = info.icon + ' ' + info.text;
-                tr.children[3].textContent = item.temp_max + '°C / ' + item.temp_min + '°C';
-                tbody.appendChild(tr);
-            });
-        })
-        .catch(error => {
-            document.getElementById('error').textContent = 'Nie udało się pobrać prognozy dla miasta: ' + city;
-            document.getElementById('forecast-section').style.display = 'none';
-        })
+            const tr = document.createElement('tr');
+            tr.innerHTML = '<td></td><td></td><td></td><td></td>';
+            tr.children[0].innerHTML = getShortDate(date);
+            tr.children[1].innerHTML = getDayName(date);
+            tr.children[2].textContent = info.icon + ' ' + info.text;
+            tr.children[3].textContent = item.temp_max + '°C / ' + item.temp_min + '°C';
+            tbody.appendChild(tr);
+        });
+    })
+    .catch(error => {
+        document.getElementById('error').textContent = 'Nie udało się pobrać prognozy dla miasta: ' + city;
+        document.getElementById('forecast-section').style.display = 'none';
+    });
 }
 
 
@@ -115,6 +121,7 @@ if (document.getElementById('forecast-body')) {
 // === WYSZUKIWANIE MIAST ===
 const searchInput = document.getElementById('search-input');
 const suggestionsList = document.getElementById('suggestions');
+const searchBox = document.getElementById('search-box');
 const isForecastPage = location.pathname.endsWith('/forecast');
 
 // Przejście do wybranego miasta w tym samym widoku
@@ -161,55 +168,106 @@ function loadSuggestions() {
     const query = searchInput.value.trim();
 
     fetch(`${API_URL}/cities?q=${encodeURIComponent(query)}`)
-        .then(response => response.json())
-        .then(cities => {
-            if (query === searchInput.value.trim()) {
-                showSuggestions(cities, query);
-            }
-        })
-        .catch(error => console.error('Błąd pobierania miast:', error));
+    .then(response => response.json())
+    .then(cities => {
+        if (query === searchInput.value.trim()) {
+            showSuggestions(cities, query);
+        }
+    })
+    .catch(error => console.error('Błąd pobierania miast:', error));
 }
 
-searchInput.addEventListener('click', loadSuggestions);
-searchInput.addEventListener('input', loadSuggestions);
+if (searchInput && suggestionsList && searchBox) {
+    searchInput.addEventListener('click', loadSuggestions);
+    searchInput.addEventListener('input', loadSuggestions);
 
-searchInput.addEventListener('keydown', event => {
-    // Po kliknięciu Enter przejdź do pierwszego miasta z listy
-    if (event.key === 'Enter') {
-        const first = suggestionsList.querySelector('.suggestion');
-        if (first) {
-            goToCity(first.textContent);
+    searchInput.addEventListener('keydown', event => {
+        // Po kliknięciu Enter przejdź do pierwszego miasta z listy
+        if (event.key === 'Enter') {
+            const first = suggestionsList.querySelector('.suggestion');
+            if (first) {
+                goToCity(first.textContent);
+            }
         }
-    }
 
-    if (event.key === 'Escape') {
-        suggestionsList.style.display = 'none';
-    }
-});
+        if (event.key === 'Escape') {
+            suggestionsList.style.display = 'none';
+        }
+    });
 
-// Kliknięcie poza wyszukiwarką ukrywa listę
-document.addEventListener('click', event => {
-    if (!document.getElementById('search-box').contains(event.target)) {
-        suggestionsList.style.display = 'none';
-    }
-});
+    // Kliknięcie poza wyszukiwarką ukrywa listę
+    document.addEventListener('click', event => {
+        if (!searchBox.contains(event.target)) {
+            suggestionsList.style.display = 'none';
+        }
+    });
+}
+
+
+// === PANEL STERUJĄCY POGODĄ (DODAWANIE DANYCH) ===
+const weatherForm = document.getElementById('weather-form');
+if (weatherForm) {
+    const statusDiv = document.getElementById('form-status');
+
+    weatherForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        statusDiv.textContent = 'Wysyłanie...';
+        statusDiv.className = '';
+
+        const payload = {
+            city: weatherForm.city.value.trim(),
+                                 day_offset: parseInt(weatherForm.day_offset.value, 10),
+                                 temperature: parseFloat(weatherForm.temperature.value),
+                                 temp_min: parseFloat(weatherForm.temp_min.value),
+                                 temp_max: parseFloat(weatherForm.temp_max.value),
+                                 feels_like: parseFloat(weatherForm.feels_like.value),
+                                 conditions: weatherForm.conditions.value.trim(),
+                                 wind_speed: parseFloat(weatherForm.wind_speed.value),
+                                 humidity: parseFloat(weatherForm.humidity.value),
+                                 pressure: parseFloat(weatherForm.pressure.value),
+                                 changed_by: weatherForm.changed_by.value.trim() || null
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/weather`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                statusDiv.textContent = `Zapisano prognozę dla ${data.city} (ID: ${data.id})`;
+                statusDiv.className = 'success';
+                weatherForm.reset();
+            } else {
+                statusDiv.textContent = `Błąd: ${data.detail || 'Nie udało się zapisać danych'}`;
+                statusDiv.className = 'error';
+            }
+        } catch (error) {
+            statusDiv.textContent = `Błąd połączenia z API: ${error.message}`;
+            statusDiv.className = 'error';
+        }
+    });
+}
 
 
 // Status połączenia z bazą danych (na potrzeby testowe)
 const dbStatus = document.getElementById('db-status');
 if (dbStatus) {
     fetch(`${API_URL}/db-test`)
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === "connected") {
-                dbStatus.innerHTML = 'Połączono z bazą danych'
-                dbStatus.style.color = 'green'
-            }
-            else {
-                dbStatus.innerHTML = 'Błąd połączenia z bazą danych'
-                dbStatus.style.color = 'red'
-            }
-        })
-        .catch(error => console.error('Błąd pobierania danych:', error));
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === "connected") {
+            dbStatus.innerHTML = 'Połączono z bazą danych';
+            dbStatus.style.color = 'green';
+        } else {
+            dbStatus.innerHTML = 'Błąd połączenia z bazą danych';
+            dbStatus.style.color = 'red';
+        }
+    })
+    .catch(error => console.error('Błąd pobierania danych:', error));
 }
-
