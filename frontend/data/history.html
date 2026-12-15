@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia zmian</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body class="history-page">
+
+    <main id="history-page">
+        <div class="history-header">
+            <h1 id="history-title">Historia zmian</h1>
+            <div class="history-controls">
+                <input type="text" id="history-city-filter" placeholder="Wpisz miasto (np. Warszawa)">
+                <button type="button" id="history-filter-btn" class="panel-submit">Pokaż miasto</button>
+                <a href="/history" class="history-link">Cała historia</a>
+                <a href="/panel" class="history-link">Panel pogody</a>
+            </div>
+        </div>
+
+        <div id="history-error" class="error"></div>
+
+        <section>
+            <h2>Historia zmian prognoz</h2>
+            <div class="table-wrapper">
+                <table class="panel-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Miasto</th>
+                            <th>ID prognozy</th>
+                            <th>Dzień (day_offset)</th>
+                            <th>Akcja</th>
+                            <th>Kto</th>
+                            <th>Kiedy</th>
+                            <th>Szczegóły</th>
+                        </tr>
+                    </thead>
+                    <tbody id="forecast-history-body">
+                        <tr><td colspan="8">Ładowanie...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2>Historia zmian miast</h2>
+            <div class="table-wrapper">
+                <table class="panel-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>ID miasta</th>
+                            <th>Miasto</th>
+                            <th>Akcja</th>
+                            <th>Kto</th>
+                            <th>Kiedy</th>
+                            <th>Szczegóły</th>
+                        </tr>
+                    </thead>
+                    <tbody id="city-history-body">
+                        <tr><td colspan="7">Ładowanie...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="/script.js"></script>
+</body>
+</html>

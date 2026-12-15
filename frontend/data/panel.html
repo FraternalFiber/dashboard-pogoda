@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel sterujący pogodą</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/style.css?v=3">
 </head>
 <body class="panel-page">
 
@@ -60,15 +60,33 @@
             <button type="submit" class="panel-submit">Wyślij</button>
             <div id="form-status"></div>
         </form>
+
+        <section class="delete-section">
+            <h2>Usuń wpis z bazy</h2>
+            <div class="delete-controls">
+                <div class="search" id="search-box">
+                    <input type="text" id="search-input" placeholder="Wyszukaj miasto..." autocomplete="off">
+                    <ul class="suggestions" id="suggestions"></ul>
+                </div>
+
+                <select id="delete-forecast-select" disabled>
+                    <option value="">Najpierw wybierz miasto...</option>
+                </select>
+
+                <input type="text" id="delete-changed-by" placeholder="Kto usuwa (np. admin)">
+                <button type="button" id="delete-forecast-btn" class="panel-delete">Usuń wybrany</button>
+            </div>
+            <div id="delete-status"></div>
+        </section>
     </main>
 
     <!-- Miejsce na spory obrazek po prawej na dole -->
     <div class="bottom-right-image">
         <div class="image-box">
-            <img src="obrazek.png" alt="Miejsce na obrazek" onerror="this.style.display='none'; this.parentElement.textContent='Miejsce na obrazek (420x280)';">
+            <img src="nefario.jpg" alt="Miejsce na obrazek" onerror="this.style.display='none'; this.parentElement.textContent='Miejsce na obrazek (420x280)';">
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script src="/script.js?v=3"></script>
 </body>
 </html>
