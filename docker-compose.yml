@@ -61,6 +61,13 @@ services:
             - action: rebuild
               path: ./frontend/nginx.conf
 
+    backend-test:
+      build:
+        context: ./backend
+        target: test
+      profiles: [ "test" ]
+
+
 networks:
   db_net:
     driver: bridge
