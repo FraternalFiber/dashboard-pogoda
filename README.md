@@ -138,6 +138,11 @@ Przy pierwszym starcie kontenera `db` wykonywany jest plik `database/init.sql`, 
 
 ## Testy - Wspomagane AI
 Ze względu na dużą ilość możliwych błędów wsparte testami, które generowało AI
+
+```bash
+docker compose run --rm --build backend-test
+```
+
 ## Wykorzystanie AI
 
 Podczas pracy nad projektem narzędzia AI pomagały po stronie frontendu (pisanie `style.css` oraz skryptów, m.in. obsługi pola wyszukiwania) i backendu (część funkcji w Pythonie). Dodatkowo przy użyciu AI przygotowano przykładowe dane do bazy oraz zweryfikowano plik `init.sql` pod kątem poprawności.
