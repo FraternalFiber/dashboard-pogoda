@@ -182,9 +182,28 @@ if (searchInput && suggestionsList && searchBox) {
     searchInput.addEventListener('input', loadSuggestions);
 
     searchInput.addEventListener('keydown', event => {
+        // Sterowanie strzałkami
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const items = Array.from(suggestionsList.querySelectorAll('.suggestion'));
+            let index = items.indexOf(suggestionsList.querySelector('.selected'));
+            if (items.length > 0) {
+                if (index >= 0) {
+                    items[index].classList.remove('selected');
+                }
+                if (event.key === 'ArrowDown') {
+                    index = (index + 1) % items.length;
+                }
+                else {
+                    index = index <= 0 ? items.length - 1 : index - 1;
+                }
+                items[index].classList.add('selected');
+                items[index].scrollIntoView({ block: 'nearest' });
+            }
+        }
         // Po kliknięciu Enter przejdź do pierwszego miasta z listy
         if (event.key === 'Enter') {
-            const first = suggestionsList.querySelector('.suggestion');
+            const first = suggestionsList.querySelector('.suggestion.selected') || suggestionsList.querySelector('.suggestion');
             if (first) {
                 goToCity(first.textContent);
             }
