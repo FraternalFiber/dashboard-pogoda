@@ -145,96 +145,107 @@ function goToCity(name) {
     location.href = url;
 }
 
-function showSuggestions(cities, query) {
-    suggestionsList.innerHTML = '';
+function initCitySearch({ box, input, list, onSelect }) {
+    if (!box || !input || !list) return;
 
-    // Puste pole powoduje wyświetlenie nagłówka nad popularnymi miastami
-    if (query === '') {
-        const title = document.createElement('li');
-        title.textContent = 'Popularne miasta';
-        title.className = 'suggestions-title';
-        suggestionsList.appendChild(title);
-    }
+    function showSuggestions(cities, query) {
+        list.innerHTML = '';
 
-    // Gdy nie znaleziono pasującego miasta
-    if (cities.length === 0) {
-        const empty = document.createElement('li');
-        empty.textContent = 'Brak pasujących miast';
-        empty.className = 'suggestions-empty';
-        suggestionsList.appendChild(empty);
-    }
-
-    // Gdy znaleziono miasta
-    cities.forEach(name => {
-        const li = document.createElement('li');
-        li.textContent = name;
-        li.className = 'suggestion';
-        li.addEventListener('click', () => goToCity(name));
-        suggestionsList.appendChild(li);
-    });
-
-    suggestionsList.style.display = 'block';
-}
-
-function loadSuggestions() {
-    const query = searchInput.value.trim();
-
-    fetch(`${API_URL}/cities?q=${encodeURIComponent(query)}`)
-    .then(response => response.json())
-    .then(cities => {
-        if (query === searchInput.value.trim()) {
-            showSuggestions(cities, query);
+        // Puste pole powoduje wyświetlenie nagłówka nad popularnymi miastami
+        if (query === '') {
+            const title = document.createElement('li');
+            title.textContent = 'Popularne miasta';
+            title.className = 'suggestions-title';
+            list.appendChild(title);
         }
-    })
-    .catch(error => console.error('Błąd pobierania miast:', error));
-}
 
-if (searchInput && suggestionsList && searchBox) {
-    searchInput.addEventListener('click', loadSuggestions);
-    searchInput.addEventListener('input', loadSuggestions);
+        // Gdy nie znaleziono pasującego miasta
+        if (cities.length === 0) {
+            const empty = document.createElement('li');
+            empty.textContent = 'Brak pasujących miast';
+            empty.className = 'suggestions-empty';
+            list.appendChild(empty);
+        }
 
-    searchInput.addEventListener('keydown', event => {
+        // Gdy znaleziono miasta
+        cities.forEach(name => {
+            const li = document.createElement('li');
+            li.textContent = name;
+            li.className = 'suggestion';
+            li.addEventListener('click', () => onSelect(name));
+            list.appendChild(li);
+        });
+
+        list.style.display = 'block';
+    }
+
+    function loadSuggestions() {
+        const query = input.value.trim();
+
+        fetch(`${API_URL}/cities?q=${encodeURIComponent(query)}`)
+        .then(response => response.json())
+        .then(cities => {
+            if (query === input.value.trim()) {
+                showSuggestions(cities, query);
+            }
+        })
+        .catch(error => console.error('Błąd pobierania miast:', error));
+    }
+
+    input.addEventListener('click', loadSuggestions);
+    input.addEventListener('input', loadSuggestions);
+
+    input.addEventListener('keydown', event => {
         // Sterowanie strzałkami
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
-            const items = Array.from(suggestionsList.querySelectorAll('.suggestion'));
-            let index = items.indexOf(suggestionsList.querySelector('.selected'));
+            const items = Array.from(list.querySelectorAll('.suggestion'));
+            let index = items.indexOf(list.querySelector('.selected'));
             if (items.length > 0) {
                 if (index >= 0) {
                     items[index].classList.remove('selected');
                 }
                 if (event.key === 'ArrowDown') {
                     index = (index + 1) % items.length;
-                }
-                else {
+                } else {
                     index = index <= 0 ? items.length - 1 : index - 1;
                 }
                 items[index].classList.add('selected');
                 items[index].scrollIntoView({ block: 'nearest' });
             }
         }
-        // Po kliknięciu Enter przejdź do pierwszego miasta z listy
-        if (event.key === 'Enter') {
-            const first = suggestionsList.querySelector('.suggestion.selected') || suggestionsList.querySelector('.suggestion');
+
+        // Po kliknięciu Enter wybierz podświetlone lub pierwsze miasto z otwartej listy
+        if (event.key === 'Enter' && list.style.display === 'block') {
+            const first = list.querySelector('.suggestion.selected') || list.querySelector('.suggestion');
             if (first) {
-                goToCity(first.textContent);
+                event.preventDefault();
+                onSelect(first.textContent);
             }
         }
 
         if (event.key === 'Escape') {
-            suggestionsList.style.display = 'none';
+            list.style.display = 'none';
         }
     });
 
     // Kliknięcie poza wyszukiwarką ukrywa listę
     document.addEventListener('click', event => {
-        if (!searchBox.contains(event.target)) {
-            suggestionsList.style.display = 'none';
+        if (!box.contains(event.target)) {
+            list.style.display = 'none';
         }
     });
 }
 
-// === PANEL STERUJĄCY POGODĄ (DODAWANIE I USUWANIE DANYCH) ===
+initCitySearch({
+    box: searchBox,
+    input: searchInput,
+    list: suggestionsList,
+    onSelect: goToCity
+});
+
+
+// === PANEL STERUJĄCY POGODĄ (USUWANIE POJEDYNCZYCH PROGNOZ) ===
 const deleteSelect = document.getElementById('delete-forecast-select');
 const deleteBtn = document.getElementById('delete-forecast-btn');
 const deleteChangedBy = document.getElementById('delete-changed-by');
@@ -329,6 +340,75 @@ if (deleteSelect && deleteBtn) {
     });
 }
 
+
+// === PANEL STERUJĄCY POGODĄ (USUWANIE CAŁEGO MIASTA) ===
+const deleteCityForm = document.getElementById('delete-city-form');
+const deleteCitySearchBox = document.getElementById('delete-city-search-box');
+const deleteCityInput = document.getElementById('delete-city-input');
+const deleteCitySuggestions = document.getElementById('delete-city-suggestions');
+const deleteCityChangedBy = document.getElementById('delete-city-changed-by');
+const deleteCityStatus = document.getElementById('delete-city-status');
+
+initCitySearch({
+    box: deleteCitySearchBox,
+    input: deleteCityInput,
+    list: deleteCitySuggestions,
+    onSelect: name => {
+        deleteCityInput.value = name;
+        deleteCitySuggestions.style.display = 'none';
+    }
+});
+
+if (deleteCityForm) {
+    deleteCityForm.addEventListener('submit', async event => {
+        event.preventDefault();
+
+        const cityName = deleteCityInput.value.trim();
+        if (!cityName) {
+            deleteCityStatus.textContent = 'Wpisz lub wybierz miasto do usunięcia';
+            deleteCityStatus.className = 'error';
+            return;
+        }
+
+        if (!confirm(`Czy na pewno chcesz usunąć całe miasto "${cityName}" wraz ze wszystkimi jego prognozami?`)) {
+            return;
+        }
+
+        deleteCityStatus.textContent = 'Usuwanie miasta...';
+        deleteCityStatus.className = '';
+
+        const user = deleteCityChangedBy.value.trim();
+        const query = user ? `?changed_by=${encodeURIComponent(user)}` : '';
+
+        try {
+            const response = await fetch(`${API_URL}/weather/${encodeURIComponent(cityName)}${query}`, {
+                method: 'DELETE'
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                deleteCityStatus.textContent = `Usunięto miasto: ${cityName}`;
+                deleteCityStatus.className = 'success';
+                deleteCityInput.value = '';
+                deleteCitySuggestions.style.display = 'none';
+
+                if (selectedDeleteCity && selectedDeleteCity.toLowerCase() === cityName.toLowerCase()) {
+                    searchInput.value = '';
+                    resetDeleteList();
+                }
+            } else {
+                deleteCityStatus.textContent = `Błąd: ${data.detail || 'Nie udało się usunąć miasta'}`;
+                deleteCityStatus.className = 'error';
+            }
+        } catch (error) {
+            deleteCityStatus.textContent = `Błąd połączenia z API: ${error.message}`;
+            deleteCityStatus.className = 'error';
+        }
+    });
+}
+
+
+// === PANEL STERUJĄCY POGODĄ (DODAWANIE DANYCH) ===
 const weatherForm = document.getElementById('weather-form');
 if (weatherForm) {
     const statusDiv = document.getElementById('form-status');
@@ -340,16 +420,16 @@ if (weatherForm) {
 
         const payload = {
             city: weatherForm.city.value.trim(),
-             day_offset: parseInt(weatherForm.day_offset.value || '0', 10),
-             temperature: parseFloat(weatherForm.temperature.value || '10.5'),
-             temp_min: parseFloat(weatherForm.temp_min.value || '6.0'),
-             temp_max: parseFloat(weatherForm.temp_max.value || '13.0'),
-             feels_like: parseFloat(weatherForm.feels_like.value || '8.5'),
-             conditions: weatherForm.conditions.value.trim() || 'Sunny',
-             wind_speed: parseFloat(weatherForm.wind_speed.value) || '12.0',
-             humidity: parseFloat(weatherForm.humidity.value) || '65',
-             pressure: parseFloat(weatherForm.pressure.value) || '1013',
-             changed_by: weatherForm.changed_by.value.trim() || null
+                                 day_offset: parseInt(weatherForm.day_offset.value || '0', 10),
+                                 temperature: parseFloat(weatherForm.temperature.value || '10.5'),
+                                 temp_min: parseFloat(weatherForm.temp_min.value || '6.0'),
+                                 temp_max: parseFloat(weatherForm.temp_max.value || '13.0'),
+                                 feels_like: parseFloat(weatherForm.feels_like.value || '8.5'),
+                                 conditions: weatherForm.conditions.value.trim() || 'Sunny',
+                                 wind_speed: parseFloat(weatherForm.wind_speed.value || '12.0'),
+                                 humidity: parseFloat(weatherForm.humidity.value || '65'),
+                                 pressure: parseFloat(weatherForm.pressure.value || '1013'),
+                                 changed_by: weatherForm.changed_by.value.trim() || null
         };
 
         try {
@@ -380,6 +460,7 @@ if (weatherForm) {
         }
     });
 }
+
 
 // === HISTORIA ZMIAN ===
 const historyPage = document.getElementById('history-page');

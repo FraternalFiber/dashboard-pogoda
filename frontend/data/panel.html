@@ -86,6 +86,19 @@
             </div>
             <div id="delete-status"></div>
         </section>
+        <section class="delete-section">
+            <h2>Usuń całe miasto z bazy</h2>
+            <form id="delete-city-form" class="delete-controls">
+                <div class="search" id="delete-city-search-box">
+                    <input type="text" id="delete-city-input" placeholder="Wyszukaj miasto..." autocomplete="off" required>
+                    <ul class="suggestions" id="delete-city-suggestions"></ul>
+                </div>
+
+                <input type="text" id="delete-city-changed-by" placeholder="Kto usuwa (np. admin)">
+                <button type="submit" id="delete-city-btn" class="panel-delete">Usuń miasto</button>
+            </form>
+            <div id="delete-city-status"></div>
+        </section>
     </main>
 
     <div class="bottom-right-image">
