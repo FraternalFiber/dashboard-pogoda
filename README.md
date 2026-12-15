@@ -136,5 +136,10 @@ Przy pierwszym starcie kontenera `db` wykonywany jest plik `database/init.sql`, 
 | `forecasts` | `id`, `city_id`, `day_offset`, `temperature`, `temp_min`, `temp_max`, `feels_like`, `conditions`, `wind_speed`, `humidity`, `pressure`, `deleted` | Prognozy powiązane z `cities.id` (unikalna para `city_id` + `day_offset`) |
 | `history` | `id`, `city_id`, `forecast_id`, `action`, `changed_by`, `changed_at`, `details` | Dziennik operacji (`INSERT`, `UPDATE`, `DELETE`) z autorem i znacznikiem czasu |
 
-## Testy
+## Testy - Wspomagane AI
+Ze względu na dużą ilość możliwych błędów wsparte testami, które generowało AI
+## Wykorzystanie AI
 
+Podczas pracy nad projektem narzędzia AI pomagały po stronie frontendu (pisanie `style.css` oraz skryptów, m.in. obsługi pola wyszukiwania) i backendu (część funkcji w Pythonie). Dodatkowo przy użyciu AI przygotowano przykładowe dane do bazy oraz zweryfikowano plik `init.sql` pod kątem poprawności.
+
+##### Projekt może zawierać orzechy
