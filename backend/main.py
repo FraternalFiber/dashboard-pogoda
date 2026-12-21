@@ -1,11 +1,43 @@
-from fastapi import FastAPI, HTTPException, Header
+from fastapi import FastAPI, HTTPException, Header, Response
+from fastapi.encoders import jsonable_encoder
+import json
 import os
 from typing import Optional
 import psycopg
 from pydantic import BaseModel
 from psycopg.rows import dict_row
+import redis
 
 DB = os.environ["DATABASE_URL"]
+REDIS_URL = os.environ.get("REDIS_URL", "redis://redis:6379/0")
+CACHE_TTL = 60
+
+redis_client = redis.Redis.from_url(
+    REDIS_URL,
+    decode_responses=True,
+    socket_connect_timeout=0.5,
+    socket_timeout=0.5,
+)
+
+def cache_get(key: str):
+    try:
+        data = redis_client.get(key)
+        return json.loads(data) if data else None
+    except redis.RedisError:
+        return None
+
+def cache_set(key: str, value, ttl: int = CACHE_TTL):
+    try:
+        redis_client.setex(key, ttl, json.dumps(jsonable_encoder(value)))
+    except redis.RedisError:
+        pass
+
+def cache_invalidate_city(city: str):
+    try:
+        name = city.strip().lower()
+        redis_client.delete(f"weather:{name}", f"forecast:{name}")
+    except redis.RedisError:
+        pass
 
 
 class Weather(BaseModel):
@@ -88,7 +120,13 @@ def root():
 
 # GET: aktualna pogoda dla wybranego miasta
 @app.get("/weather/{city}")
-def get_weather(city: str):
+def get_weather(city: str, response: Response):
+    cache_key = f"weather:{city.strip().lower()}"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        response.headers["X-Cache"] = "HIT"
+        return cached
+
     sql = """
         SELECT c.name AS city, f.*
         FROM forecasts f
@@ -103,12 +141,22 @@ def get_weather(city: str):
 
     if row is None:
         raise HTTPException(status_code=404, detail="Brak prognozy dla tego miasta")
+
+    cache_set(cache_key, row)
+    response.headers["X-Cache"] = "MISS"
+
     return row
 
 
 # GET: prognoza pogody na kolejne 3 dni dla wybranego miasta
 @app.get("/weather/{city}/forecast")
-def get_forecast(city: str):
+def get_forecast(city: str, response: Response):
+    cache_key = f"forecast:{city.strip().lower()}"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        response.headers["X-Cache"] = "HIT"
+        return cached
+
     sql = """
         SELECT c.name AS city, f.*
         FROM forecasts f
@@ -124,6 +172,10 @@ def get_forecast(city: str):
 
     if len(rows) == 0:
         raise HTTPException(status_code=404, detail="Brak prognozy dla tego miasta")
+
+    cache_set(cache_key, rows)
+    response.headers["X-Cache"] = "MISS"
+
     return rows
 
 
@@ -282,6 +334,7 @@ def post_weather(
                 )
 
             row["city"] = weather.city
+            cache_invalidate_city(weather.city)
             return row
 
     except psycopg.errors.UniqueViolation:
@@ -369,6 +422,7 @@ def put_weather(
         )
 
         row["city"] = existing["city_name"]
+        cache_invalidate_city(existing["city_name"])
         return row
 
 
@@ -472,6 +526,7 @@ def patch_weather(
         )
 
         row["city"] = existing["city_name"]
+        cache_invalidate_city(existing["city_name"])
         return row
 
 
@@ -529,6 +584,7 @@ def delete_weather(
                 ),
             )
 
+    cache_invalidate_city(city_row["name"])
     return {"status": "deleted"}
 
 
@@ -593,7 +649,6 @@ def get_city_history(city: str):
     return rows
 
 # GET: lista wszystkich aktywnych prognoz (do listy wyboru w panelu)
-# GET: lista aktywnych prognoz (opcjonalnie przefiltrowana po mieście)
 @app.get("/forecasts")
 def get_all_forecasts(city: Optional[str] = None):
     if city is not None and city.strip() != "":
@@ -661,6 +716,7 @@ def delete_forecast_by_id(
             ),
         )
 
+    cache_invalidate_city(row["city"])
     return {"status": "deleted", "id": row["id"]}
 
 

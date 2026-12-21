@@ -9,8 +9,9 @@ Projekt na studia (temat 39). Skonteneryzowana aplikacja do sprawdzania aktualne
 | `frontend` | `frontend` | Nginx, HTML, CSS, JS | `8080:80` | Interfejs użytkownika i proxy dla `/api` |
 | `backend` | `backend` | Python 3.12, FastAPI, Psycopg, Uvicorn | – | REST API, walidacja i logowanie historii (tylko w sieci wewnętrznej) |
 | `db` | `postgres_db` | PostgreSQL 16 (`alpine`) | – | Baza danych (tylko w sieci wewnętrznej) |
+| `redis` | `redis_cache` | Redis 7 (`alpine`) | – | Cache dla odpowiedzi pogodowych (tylko w sieci wewnętrznej) |
 
-Komunikacja jest rozdzielona na dwie sieci: `web_net` (`frontend` ↔ `backend`) oraz `db_net` (`backend` ↔ `db`), więc frontend nie ma bezpośredniego dostępu do bazy. Dane PostgreSQL trzymane są w wolumenie `pgdata`.
+Komunikacja jest rozdzielona na dwie sieci: `web_net` (`frontend` ↔ `backend`) oraz `db_net` (`backend` ↔ `db` oraz `backend` ↔ `redis`), więc frontend nie ma bezpośredniego dostępu do bazy ani do cache. Dane PostgreSQL trzymane są w wolumenie `pgdata`.
 
 ## Uruchomienie
 
@@ -135,6 +136,21 @@ Przy pierwszym starcie kontenera `db` wykonywany jest plik `database/init.sql`, 
 | `cities` | `id`, `name`, `deleted` | Lista miast z unikalną nazwą i flagą usunięcia |
 | `forecasts` | `id`, `city_id`, `day_offset`, `temperature`, `temp_min`, `temp_max`, `feels_like`, `conditions`, `wind_speed`, `humidity`, `pressure`, `deleted` | Prognozy powiązane z `cities.id` (unikalna para `city_id` + `day_offset`) |
 | `history` | `id`, `city_id`, `forecast_id`, `action`, `changed_by`, `changed_at`, `details` | Dziennik operacji (`INSERT`, `UPDATE`, `DELETE`) z autorem i znacznikiem czasu |
+
+## Cache
+W ramach modułu bonusowego zaimplementowano prosty cache w pamięci z użyciem kontenera `redis` (`redis:7-alpine`), działającego wyłącznie w wewnętrznej sieci `db_net`.
+
+- **Zakres cache**: odpowiedzi z endpointów `GET /weather/{city}` oraz `GET /weather/{city}/forecast` (czas życia wpisu `TTL = 60 s`).
+- **Inwalidacja cache**: każda operacja modyfikująca dane miasta lub prognozy automatycznie usuwa powiązane klucze z Redisa, aby zapobiec zwracaniu nieaktualnych danych.
+- W razie niedostępności Redisa backend nie przerywa działania i pobiera dane bezpośrednio z PostgreSQL.
+- Odpowiedzi z endpointów `GET` zwracają nagłówek `X-Cache: MISS` (pobranie z bazy i zapis do cache) lub `X-Cache: HIT` (odczyt bezpośrednio z Redisa).
+
+Sprawdzenie działania w terminalu:
+```bash
+curl -i http://localhost:8080/api/weather/Poznań
+docker compose exec redis redis-cli KEYS "*"
+```
+
 
 ## Testy - Wspomagane AI
 Ze względu na dużą ilość możliwych błędów wsparte testami, które generowało AI
